@@ -682,7 +682,7 @@ export default function SuratPage() {
                 {/* PEMBUKA */}
 
                 <p className="mt-8 text-justify">
-                  Dengan ini Universitas Multimedia Nusantara memberika tugas kepada nama-nama dibawah ini untuk menjadi delegasi Universitas Multimedia Nusantara:
+                  Dengan ini Universitas Multimedia Nusantara memberikan tugas kepada nama-nama dibawah ini untuk menjadi delegasi Universitas Multimedia Nusantara:
                 </p>
 
                 {/* DATA ORANG */}
@@ -795,7 +795,7 @@ export default function SuratPage() {
                 {/* PENUTUP */}
 
                 <p className="mt-6 text-justify">
-                  Mengingat kegiatan tersebut di atas berguna bagi kegiatan perkembangan <i>soft skills</i> dan prestasi mahasiswa, maka mohon agar surat keterangan ini dapat dipergunakan sebagaimana mestinya.
+                  Mengingat kegiatan tersebut di atas berguna bagi kegiatan pengembangan <i>soft skills</i> dan prestasi mahasiswa, maka mohon agar surat keterangan ini dapat dipergunakan sebagaimana mestinya.
                 </p>
 
                 {/* TANDA TANGAN */}
