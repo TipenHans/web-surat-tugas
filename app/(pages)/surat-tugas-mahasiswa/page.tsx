@@ -248,7 +248,7 @@ export default function SuratPage() {
 
 		try {
 			const canvas = await html2canvas(element, {
-				scale: 2,
+				scale: 1.5,
 				useCORS: true,
 				allowTaint: false,
 				backgroundColor: "#ffffff",
@@ -263,7 +263,7 @@ export default function SuratPage() {
 				},
 			});
 
-			const imgData = canvas.toDataURL("image/png");
+			const imgData = canvas.toDataURL("image/png", 0.85);
 
 			const pdf = new jsPDF({
 				orientation: "portrait",
@@ -285,11 +285,13 @@ export default function SuratPage() {
 
 			pdf.addImage(
 				imgData,
-				"PNG",
+				"JPEG",
 				margin,
 				position,
 				imgWidth,
-				imgHeight
+				imgHeight,
+				undefined,
+				"FAST"
 			);
 
 			heightLeft -= pageHeight;
@@ -329,7 +331,7 @@ export default function SuratPage() {
 					console.log(`Memproses lampiran ${i + 1}`);
 
 					const canvasLampiran = await html2canvas(halaman, {
-						scale: 2,
+						scale: 1.5,
 						useCORS: true,
 						allowTaint: false,
 						backgroundColor: "#ffffff",
@@ -344,7 +346,7 @@ export default function SuratPage() {
 						},
 					});
 
-					const imgLampiran = canvasLampiran.toDataURL("image/png");
+					const imgLampiran = canvasLampiran.toDataURL("image/png", 0.85);
 
 					const lampiranWidth = 210;
 					const lampiranHeight =
@@ -356,11 +358,13 @@ export default function SuratPage() {
 
 					pdf.addImage(
 						imgLampiran,
-						"PNG",
+						"JPEG",
 						0,
 						0,
 						lampiranWidth,
-						lampiranHeight
+						lampiranHeight,
+						undefined,
+						"FAST"
 					);
 				}
 			}
@@ -450,6 +454,12 @@ export default function SuratPage() {
 						className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900"
 					>
 						Sertifikat
+					</Link>
+					<Link
+						href="/surat-kegiatan"
+						className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900"
+					>
+						Kegiatan
 					</Link>
 				</div>
 

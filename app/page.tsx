@@ -5,7 +5,7 @@ export default function Home() {
     <main className="flex min-h-screen items-center justify-center gap-4">
       <Link
         href="/generate-surat"
-        className="rounded-lg bg-blue-600 px-6 py-3 text-white"
+        className="rounded-lg bg-green-600 px-6 py-3 text-white"
       >
         Dosen
       </Link>
@@ -27,6 +27,12 @@ export default function Home() {
         className="rounded-lg bg-green-600 px-6 py-3 text-white"
       >
         Sertifikat
+      </Link>
+      <Link
+        href="/surat-kegiatan"
+        className="rounded-lg bg-green-600 px-6 py-3 text-white"
+      >
+        Kegiatan
       </Link>
     </main>
   );

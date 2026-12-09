@@ -261,7 +261,7 @@ export default function SuratPage() {
 			for (let i = 0; i < pages.length; i++) {
 
 				const canvas = await html2canvas(pages[i], {
-					scale: 2,
+					scale: 1.5,
 					useCORS: true,
 					allowTaint: false,
 					backgroundColor: "#ffffff",
@@ -315,7 +315,7 @@ export default function SuratPage() {
 				});
 
 
-				const imgData = canvas.toDataURL("image/png");
+				const imgData = canvas.toDataURL("image/jpeg", 0.85);
 
 				if (i > 0) {
 					pdf.addPage();
@@ -324,11 +324,13 @@ export default function SuratPage() {
 				// Setiap elemen pdf-page menjadi satu halaman A4
 				pdf.addImage(
 					imgData,
-					"PNG",
+					"JPEG",
 					0,
 					0,
 					210,
-					297
+					297,
+					undefined,
+					"FAST"
 				);
 			}
 
@@ -417,6 +419,12 @@ export default function SuratPage() {
 						className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900"
 					>
 						Sertifikat
+					</Link>
+					<Link
+						href="/surat-kegiatan"
+						className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900"
+					>
+						Kegiatan
 					</Link>
 				</div>
 
