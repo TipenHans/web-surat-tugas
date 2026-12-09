@@ -55,6 +55,56 @@ function formatTanggal(tanggal: string) {
         year: "numeric",
     });
 }
+function fixPDFColors(
+    clonedDocument: Document,
+    selector: string
+) {
+    const pages = clonedDocument.querySelectorAll(selector);
+
+    pages.forEach((page) => {
+        const elements = [
+            page,
+            ...Array.from(page.querySelectorAll("*")),
+        ] as HTMLElement[];
+
+        elements.forEach((el) => {
+            const styles =
+                clonedDocument.defaultView?.getComputedStyle(el);
+
+            if (!styles) return;
+
+            const colorProperties = [
+                "color",
+                "background-color",
+                "border-top-color",
+                "border-right-color",
+                "border-bottom-color",
+                "border-left-color",
+                "outline-color",
+                "text-decoration-color",
+            ];
+
+            colorProperties.forEach((property) => {
+                const value = styles.getPropertyValue(property);
+
+                if (/lab\(|oklab\(|lch\(|oklch\(/i.test(value)) {
+                    el.style.setProperty(
+                        property,
+                        property === "background-color"
+                            ? "#ffffff"
+                            : "#000000"
+                    );
+                }
+            });
+
+            if (
+                /lab\(|oklab\(|lch\(|oklch\(/i.test(styles.boxShadow)
+            ) {
+                el.style.boxShadow = "none";
+            }
+        });
+    });
+}
 
 export default function SuratPage() {
     const [showPreview, setShowPreview] = useState(false);
@@ -201,6 +251,14 @@ export default function SuratPage() {
                 allowTaint: false,
                 backgroundColor: "#ffffff",
                 logging: false,
+                windowWidth: 794,
+
+                onclone: (clonedDocument) => {
+                    fixPDFColors(
+                        clonedDocument,
+                        "#surat-document"
+                    );
+                },
             });
 
             const imgData = canvas.toDataURL("image/png");
@@ -264,8 +322,15 @@ export default function SuratPage() {
                         allowTaint: false,
                         backgroundColor: "#ffffff",
                         logging: false,
-                    });
+                        windowWidth: 794,
 
+                        onclone: (clonedDocument) => {
+                            fixPDFColors(
+                                clonedDocument,
+                                ".lampiran-page"
+                            );
+                        },
+                    });
                     const imgLampiran = canvasLampiran.toDataURL("image/png");
 
                     const lampiranWidth = 210;
