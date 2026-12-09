@@ -250,63 +250,40 @@ export default function SuratPage() {
 
                 heightLeft -= pageHeight;
             }
-
-            const suratLampiran = document.getElementById(
-                "surat-lampiran"
+            // AMBIL SEMUA HALAMAN LAMPIRAN
+            const lampiranPages = document.querySelectorAll<HTMLElement>(
+                ".lampiran-page"
             );
 
-            if (suratLampiran && form.mahasiswa.length > 6) {
-                const canvasLampiran = await html2canvas(
-                    suratLampiran,
-                    {
+            // Masukkan setiap halaman lampiran ke PDF
+            if (form.mahasiswa.length > 6 && lampiranPages.length > 0) {
+                for (const halaman of Array.from(lampiranPages)) {
+                    const canvasLampiran = await html2canvas(halaman, {
                         scale: 2,
                         useCORS: true,
+                        allowTaint: false,
                         backgroundColor: "#ffffff",
                         logging: false,
-                    }
-                );
+                    });
 
-                const imgLampiran =
-                    canvasLampiran.toDataURL("image/png");
+                    const imgLampiran = canvasLampiran.toDataURL("image/png");
 
-                const lampiranWidth = pageWidth;
-                const lampiranHeight =
-                    (canvasLampiran.height * lampiranWidth) /
-                    canvasLampiran.width;
+                    const lampiranWidth = 210;
+                    const lampiranHeight =
+                        (canvasLampiran.height * lampiranWidth) /
+                        canvasLampiran.width;
 
-                let lampiranHeightLeft = lampiranHeight;
-                let lampiranPosition = 0;
-
-                // Selalu mulai halaman baru
-                pdf.addPage();
-
-                pdf.addImage(
-                    imgLampiran,
-                    "PNG",
-                    0,
-                    lampiranPosition,
-                    lampiranWidth,
-                    lampiranHeight
-                );
-
-                lampiranHeightLeft -= pageHeight;
-
-                while (lampiranHeightLeft > 0) {
-                    lampiranPosition =
-                        lampiranHeightLeft - lampiranHeight;
-
+                    // Setiap lampiran dimulai di halaman PDF baru
                     pdf.addPage();
 
                     pdf.addImage(
                         imgLampiran,
                         "PNG",
                         0,
-                        lampiranPosition,
+                        0,
                         lampiranWidth,
                         lampiranHeight
                     );
-
-                    lampiranHeightLeft -= pageHeight;
                 }
             }
 
