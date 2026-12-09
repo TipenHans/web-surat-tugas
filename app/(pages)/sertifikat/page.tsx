@@ -956,7 +956,7 @@ Cello 123`}
                                                     </h2>
 
                                                     <h3 className="mt-2 text-base font-bold">
-                                                        DAFTAR PESERTA SERTIFIKAT {form.namaSertifikat || "-"}
+                                                        Daftar Peserta {form.namaSertifikat || "-"}
                                                     </h3>
 
                                                     {pageIndex > 0 && (
