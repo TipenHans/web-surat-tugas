@@ -1066,7 +1066,7 @@ Cello 000002 DKV`}
 														</h2>
 
 														<h3 className="mt-2 text-base font-bold">
-															DAFTAR PESERTA {form.namaKegiatan || "-"}
+															Daftar Peserta {form.namaKegiatan || "-"}
 														</h3>
 
 														{pageIndex > 0 && (
