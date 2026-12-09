@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useRef, useState } from "react"; import Link from "next/link";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 
@@ -11,14 +10,18 @@ type Mahasiswa = {
 	nim: string;
 };
 
+type Dosen = {
+	nama: string;
+	jabatan: string;
+	nuptk: string;
+};
+
 type FormData = {
 	modeCetak: string;
 	nomorSurat: string;
 	tanggalSurat: string;
 
-	nama: string;
-	jabatan: string;
-	nuptk: string;
+	dosen: Dosen[];
 
 	penugasan: string;
 	namaKegiatan: string;
@@ -95,9 +98,13 @@ export default function SuratPage() {
 		nomorSurat: "",
 		tanggalSurat: new Date().toISOString().split("T")[0],
 
-		nama: "",
-		jabatan: "",
-		nuptk: "",
+		dosen: [
+			{
+				nama: "",
+				jabatan: "",
+				nuptk: "",
+			},
+		],
 
 		penugasan: "",
 		namaKegiatan: "",
@@ -118,6 +125,44 @@ export default function SuratPage() {
 		setForm((prev) => ({
 			...prev,
 			[field]: value,
+		}));
+	}
+
+	function handleDosenChange(
+		index: number,
+		field: keyof Dosen,
+		value: string
+	) {
+		setForm((prev) => ({
+			...prev,
+			dosen: prev.dosen.map((item, i) =>
+				i === index
+					? { ...item, [field]: value }
+					: item
+			),
+		}));
+	}
+
+	function tambahDosen() {
+		setForm((prev) => ({
+			...prev,
+			dosen: [
+				...prev.dosen,
+				{
+					nama: "",
+					jabatan: "",
+					nuptk: "",
+				},
+			],
+		}));
+	}
+
+	function hapusDosen(index: number) {
+		if (index === 0) return;
+
+		setForm((prev) => ({
+			...prev,
+			dosen: prev.dosen.filter((_, i) => i !== index),
 		}));
 	}
 
@@ -342,13 +387,15 @@ export default function SuratPage() {
 					.trim()
 				: "Lomba";
 
-			const namaDosen = form.nama
-				? form.nama
-					.replace(/[\/\\:*?"<>|]/g, "-")
-					.trim()
-				: "Dosen";
+			const namaDosen = form.dosen
+				.filter((dosen) => dosen.nama.trim() !== "")
+				.map((dosen) => dosen.nama.trim())
+				.join(", ") || "Dosen";
 
-			const namaFile = `Surat-Tugas-${nomorSurat} (${namaKegiatan} - ${namaDosen}).pdf`;
+			const namaDosenFile = namaDosen
+				.replace(/[\/\\:*?"<>|]/g, "-");
+
+			const namaFile = `Surat-Tugas-${nomorSurat} (${namaKegiatan} - ${namaDosenFile}).pdf`;
 
 			pdf.save(namaFile);
 
@@ -536,34 +583,65 @@ export default function SuratPage() {
 						</h2>
 
 						<div className="space-y-4">
+							{form.dosen.map((dosen, index) => (
+								<div
+									key={index}
+									className="rounded-lg border border-gray-200 p-4"
+								>
+									<div className="mb-3 flex items-center justify-between">
+										<span className="text-sm font-semibold text-gray-700">
+											Dosen {index + 1}
+										</span>
 
-							<Input
-								label="Nama"
-								value={form.nama}
-								onChange={(value) =>
-									handleChange("nama", value)
-								}
-								placeholder="Nama lengkap"
-							/>
+										{index > 0 && (
+											<button
+												type="button"
+												onClick={() => hapusDosen(index)}
+												className="text-xs text-red-500 hover:text-red-700"
+											>
+												Hapus
+											</button>
+										)}
+									</div>
 
-							<Input
-								label="Jabatan"
-								value={form.jabatan}
-								onChange={(value) =>
-									handleChange("jabatan", value)
-								}
-								placeholder="Contoh: Dosen Program Studi Arsitektur"
-							/>
+									<div className="space-y-3">
+										<Input
+											label="Nama"
+											value={dosen.nama}
+											onChange={(value) =>
+												handleDosenChange(index, "nama", value)
+											}
+											placeholder="Nama lengkap dosen"
+										/>
 
-							<Input
-								label="NUPTK"
-								value={form.nuptk}
-								onChange={(value) =>
-									handleChange("nuptk", value)
-								}
-								placeholder="Nomor NUPTK"
-							/>
+										<Input
+											label="Jabatan"
+											value={dosen.jabatan}
+											onChange={(value) =>
+												handleDosenChange(index, "jabatan", value)
+											}
+											placeholder="Contoh: Dosen Program Studi Informatika"
+										/>
 
+										<Input
+											label="NUPTK"
+											value={dosen.nuptk}
+											onChange={(value) =>
+												handleDosenChange(index, "nuptk", value)
+											}
+											placeholder="Nomor NUPTK"
+										/>
+									</div>
+								</div>
+							))}
+
+							<button
+								type="button"
+								onClick={tambahDosen}
+								className="w-full rounded-lg border border-dashed border-gray-400 px-4 py-3 text-sm font-medium text-gray-700 hover:border-black hover:text-black"
+							>
+								+ Tambah Dosen
+							</button>
 						</div>
 
 						<hr className="my-6" />
@@ -870,35 +948,25 @@ Cello 000002 DKV`}
 												<td className="w-32 align-top">
 													Nama
 												</td>
-												<td className="w-4 align-top">
-													:
-												</td>
-												<td>
-													{form.nama || "-"}
-												</td>
-											</tr>
 
-											<tr>
-												<td className="align-top">
-													Jabatan
-												</td>
-												<td className="align-top">
-													:
-												</td>
-												<td>
-													{form.jabatan || "-"}
-												</td>
-											</tr>
+												<td className="w-4 align-top">:</td>
 
-											<tr>
-												<td className="align-top">
-													NUPTK
-												</td>
-												<td className="align-top">
-													:
-												</td>
 												<td>
-													{form.nuptk || "-"}
+													{form.dosen.map((dosen, index) => (
+														<div key={index} className="flex">
+															{form.dosen.length > 1 && (
+																<span className="w-6 shrink-0">
+																	{index + 1}.
+																</span>
+															)}
+
+															<span>
+																{dosen.nama || "-"}{" "}
+																- {dosen.jabatan || "-"}{" "}
+																- {dosen.nuptk || "-"}
+															</span>
+														</div>
+													))}
 												</td>
 											</tr>
 											<tr>
@@ -967,37 +1035,37 @@ Cello 000002 DKV`}
 												</td>
 											</tr>
 
-											<tr>
-												<td className="W-32 align-top whitespace-nowrap">
-													Nama Mahasiswa
-												</td>
+											{form.mahasiswa.length > 0 && (
+												<tr>
+													<td className="w-32 align-top whitespace-nowrap">
+														Nama Mahasiswa
+													</td>
 
-												<td className="W-4 align-top">
-													:
-												</td>
+													<td className="w-4 align-top">:</td>
 
-												<td>
-													{form.mahasiswa.length > 6 ? (
-														<span className="italic">Terlampir</span>
-													) : (
-														form.mahasiswa.map((mhs, index) => (
-															<div key={index} className="flex">
-																<span className="w-[28px] shrink-0">
-																	{index + 1}.
-																</span>
+													<td>
+														{form.mahasiswa.length > 6 ? (
+															<span className="italic">Terlampir</span>
+														) : (
+															form.mahasiswa.map((mhs, index) => (
+																<div key={index} className="flex">
+																	<span className="w-[28px] shrink-0">
+																		{index + 1}.
+																	</span>
 
-																<span className="min-w-0 flex-1">
-																	{mhs.nama || "-"}
-																</span>
+																	<span className="min-w-0 flex-1">
+																		{mhs.nama || "-"}
+																	</span>
 
-																<span className="w-[210px] shrink-0 whitespace-nowrap">
-																	({mhs.prodi || "-"}/{mhs.nim || "-"})
-																</span>
-															</div>
-														))
-													)}
-												</td>
-											</tr>
+																	<span className="w-[210px] shrink-0 whitespace-nowrap">
+																		({mhs.prodi || "-"}/{mhs.nim || "-"})
+																	</span>
+																</div>
+															))
+														)}
+													</td>
+												</tr>
+											)}
 										</tbody>
 									</table>
 
