@@ -19,7 +19,6 @@ type FormData = {
 
     namaSertifikat: string;
     penyelenggara: string;
-    tempatKegiatan: string;
 
     tanggalMulai: string;
     tanggalSelesai: string;
@@ -121,7 +120,6 @@ export default function SuratPage() {
         Mahasiswa: [],
         namaSertifikat: "",
         penyelenggara: "",
-        tempatKegiatan: "",
 
         tanggalMulai: "",
         tanggalSelesai: "",
@@ -712,17 +710,7 @@ Cello 123`}
 
                             </div>
 
-                            <Input
-                                label="Tempat Kegiatan"
-                                value={form.tempatKegiatan}
-                                onChange={(value) =>
-                                    handleChange(
-                                        "tempatKegiatan",
-                                        value
-                                    )
-                                }
-                                placeholder="Contoh: Bali, Indonesia"
-                            />
+
 
                             <div>
                                 <label className="mb-1 block text-sm font-medium text-gray-700">
