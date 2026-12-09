@@ -1095,7 +1095,7 @@ Cello 000002 DKV`}
 																	Nama Mahasiswa
 																</th>
 
-																<th className="w-20 border border-black px-2 py-2 text-left">
+																<th className="w-28 border border-black px-2 py-2 text-left">
 																	NIM
 																</th>
 
