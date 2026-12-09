@@ -7,14 +7,26 @@ export default function Home() {
         href="/generate-surat"
         className="rounded-lg bg-blue-600 px-6 py-3 text-white"
       >
-        Generate Surat
+        Dosen
       </Link>
 
       <Link
         href="/surat-tugas-mahasiswa"
         className="rounded-lg bg-green-600 px-6 py-3 text-white"
       >
-        Surat Tugas Mahasiswa
+        Mahasiswa
+      </Link>
+      <Link
+        href="/surat-staff"
+        className="rounded-lg bg-green-600 px-6 py-3 text-white"
+      >
+        Staff
+      </Link>
+      <Link
+        href="/sertifikat"
+        className="rounded-lg bg-green-600 px-6 py-3 text-white"
+      >
+        Sertifikat
       </Link>
     </main>
   );

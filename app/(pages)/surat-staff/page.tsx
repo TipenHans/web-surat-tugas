@@ -7,22 +7,22 @@ import Link from "next/link";
 
 
 type FormData = {
-    modeCetak: string;
-    nomorSurat: string;
-    tanggalSurat: string;
+  modeCetak: string;
+  nomorSurat: string;
+  tanggalSurat: string;
 
-    nama1: string;
-    jabatan1: string;
-    nama2: string;
-    jabatan2: string;
+  nama1: string;
+  jabatan1: string;
+  nama2: string;
+  jabatan2: string;
 
-    divisi: string;
-    tugas: string;
-    tempat: string;
-    penyelenggara: string;
+  divisi: string;
+  tugas: string;
+  tempat: string;
+  penyelenggara: string;
 
-    tanggalMulai: string;
-    tanggalSelesai: string;
+  tanggalMulai: string;
+  tanggalSelesai: string;
 };
 
 function formatTanggal(tanggal: string) {
@@ -38,7 +38,7 @@ function formatTanggal(tanggal: string) {
 }
 
 export default function SuratPage() {
-  
+
   const [showPreview, setShowPreview] = useState(false);
 
   const [form, setForm] = useState<FormData>({
@@ -50,7 +50,7 @@ export default function SuratPage() {
     jabatan1: "",
     nama2: "",
     jabatan2: "",
-    
+
     divisi: "",
     tugas: "",
     tempat: "",
@@ -153,13 +153,13 @@ export default function SuratPage() {
 
       const namaKegiatan = form.tugas
         ? form.tugas
-            .replace(/[\/\\:*?"<>|]/g, "-")
-            .trim()
+          .replace(/[\/\\:*?"<>|]/g, "-")
+          .trim()
         : "Tugas";
       const namaStaff = form.nama2
         ? form.nama2
-            .replace(/[\/\\:*?"<>|]/g, "-")
-            .trim()
+          .replace(/[\/\\:*?"<>|]/g, "-")
+          .trim()
         : "NamaStaff";
 
 
@@ -211,6 +211,12 @@ export default function SuratPage() {
           >
             Staff
           </Link>
+          <Link
+            href="/sertifikat"
+            className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-900"
+          >
+            Sertifikat
+          </Link>
         </div>
 
         <div className="mt-4 grid gap-8 lg:grid-cols-[420px_1fr]">
@@ -221,46 +227,42 @@ export default function SuratPage() {
 
             {/* DATA SURAT */}
             <div>
-                <label className="mb-2 block text-sm font-medium ">
-                    Jenis Cetak
-                </label>
 
-                <div className="grid grid-cols-2 gap-3">
-                    <button
-                    type="button"
-                    onClick={() =>
-                        setForm((prev) => ({
-                        ...prev,
-                        modeCetak: "basah",
-                        }))
-                    }
-                    className={`rounded-lg border px-4 py-3 text-left transition ${
-                        form.modeCetak === "basah"
-                        ? "border-[#000000] bg-[#527A9B]/10 text-[#000000]"
-                        : "border-gray-300 bg-white text-black"
-                    }`}
-                    >
-                    <p className="font-semibold">Cetak Basah</p>
-                    </button>
 
-                    <button
-                    type="button"
-                    onClick={() =>
-                        setForm((prev) => ({
-                        ...prev,
-                        modeCetak: "digital",
-                        }))
-                    }
-                    className={`rounded-lg border px-4 py-3 text-left transition ${
-                        form.modeCetak === "digital"
-                        ? "border-[#000000] bg-[#527A9B]/10 text-[#000000]"
-                        : "border-gray-300 bg-white text-black"
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      modeCetak: "basah",
+                    }))
+                  }
+                  className={`rounded-lg border px-4 py-3 text-left transition ${form.modeCetak === "basah"
+                    ? "border-[#000000] bg-[#527A9B]/10 text-[#000000]"
+                    : "border-gray-300 bg-white text-black"
                     }`}
-                    >
-                    <p className="font-semibold">Cetak Digital</p>
-                    </button>
-                </div>
-                </div>
+                >
+                  <p className="font-semibold">Cetak Basah</p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      modeCetak: "digital",
+                    }))
+                  }
+                  className={`rounded-lg border px-4 py-3 text-left transition ${form.modeCetak === "digital"
+                    ? "border-[#000000] bg-[#527A9B]/10 text-[#000000]"
+                    : "border-gray-300 bg-white text-black"
+                    }`}
+                >
+                  <p className="font-semibold">Cetak Digital</p>
+                </button>
+              </div>
+            </div>
             <h2 className="mt-4 mb-4 text-base font-semibold text-gray-900">
               Data Surat
             </h2>
@@ -470,24 +472,24 @@ export default function SuratPage() {
               </div>
             ) : (
 
-              <div 
+              <div
                 id="surat-document"
                 className="mx-auto flex min-h-[1100px] w-[794px] flex-col bg-white px-20 pt-8 pb-5 text-[14px] leading-relaxed text-black shadow-lg"
                 style={{
                   fontFamily: '"Times New Roman", Times, serif',
                 }}
-                >
+              >
 
                 {/* JUDUL */}
                 {form.modeCetak === "digital" && (
-                    <div className="flex justify-end mr-[-80]">
-                        <img
-                        src="/umn.png"
-                        alt="Logo"
-                        className="h-40 w-auto object-contain"
-                        />
-                    </div>
-                    )}
+                  <div className="flex justify-end mr-[-80]">
+                    <img
+                      src="/umn.png"
+                      alt="Logo"
+                      className="h-40 w-auto object-contain"
+                    />
+                  </div>
+                )}
                 <div className="text-center">
                   <h1 className={`text-[20px] font-bold underline ${form.modeCetak === "digital" ? "mt-[-64px]" : "mt-24"}`}>
                     SURAT TUGAS
@@ -517,7 +519,7 @@ export default function SuratPage() {
                         :
                       </td>
                       <td>
-                        {form.nama1|| "-"}
+                        {form.nama1 || "-"}
                       </td>
                     </tr>
 
@@ -532,7 +534,7 @@ export default function SuratPage() {
                         {form.jabatan1 || "-"}
                       </td>
                     </tr>
-                    </tbody>
+                  </tbody>
                 </table>
 
                 <p className="mt-8 text-justify">
@@ -548,7 +550,7 @@ export default function SuratPage() {
                         :
                       </td>
                       <td>
-                        {form.nama2|| "-"}
+                        {form.nama2 || "-"}
                       </td>
                     </tr>
 
@@ -608,15 +610,15 @@ export default function SuratPage() {
                       </td>
                       <td>
                         {form.tanggalMulai
-                            ? formatTanggal(form.tanggalMulai)
-                            : "-"}
+                          ? formatTanggal(form.tanggalMulai)
+                          : "-"}
 
                         {form.tanggalSelesai &&
-                            form.tanggalSelesai !== form.tanggalMulai &&
-                            ` s.d. ${formatTanggal(form.tanggalSelesai)}`}
-                        </td>
+                          form.tanggalSelesai !== form.tanggalMulai &&
+                          ` s.d. ${formatTanggal(form.tanggalSelesai)}`}
+                      </td>
                     </tr>
-                </tbody>
+                  </tbody>
                 </table>
 
                 {/* TANDA TANGAN */}
@@ -635,38 +637,38 @@ export default function SuratPage() {
                   <div className="h-12" />
 
                   <p className="font-semibold underline">
-                    {form.nama1|| "-"}
+                    {form.nama1 || "-"}
                   </p>
                   <p>
-                    {form.jabatan1|| "-"}
+                    {form.jabatan1 || "-"}
                   </p>
 
                 </div>
                 {form.modeCetak === "digital" && (
-                    <div className="mt-auto shrink-0 text-center text-[10px] leading-tight text-[#1f497d] font-medium">
-                        Kampus UMN, Scientia Garden | Jl. Boulevard Gading Serpong – Tangerang | P. +62 21 5422 0808 | F. +62 21 5422 0800 | www.umn.ac.id
-                    </div>
-                    )}
+                  <div className="mt-auto shrink-0 text-center text-[10px] leading-tight text-[#1f497d] font-medium">
+                    Kampus UMN, Scientia Garden | Jl. Boulevard Gading Serpong – Tangerang | P. +62 21 5422 0808 | F. +62 21 5422 0800 | www.umn.ac.id
+                  </div>
+                )}
               </div>
             )}
             <div className="mt-12 flex gap-3 border-t pt-5">
 
-                    <button
-                        type="button"
-                        onClick={generatePDF}
-                        className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
-                        >
-                        Generate PDF
-                    </button>
+              <button
+                type="button"
+                onClick={generatePDF}
+                className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+              >
+                Generate PDF
+              </button>
 
-                  {/* <button
+              {/* <button
                     type="button"
                     className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
                   >
                     Generate DOCX
                   </button> */}
 
-                </div>
+            </div>
           </section>
 
         </div>
