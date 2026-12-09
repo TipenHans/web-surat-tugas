@@ -311,16 +311,23 @@ export default function SuratPage() {
 				heightLeft -= pageHeight;
 			}
 
-			const suratLampiran = document.getElementById(
-				"surat-lampiran"
+			// AMBIL SEMUA HALAMAN LAMPIRAN
+			const lampiranPages = Array.from(
+				document.querySelectorAll<HTMLElement>(".lampiran-page")
 			);
 
-			const lampiranPages = document.querySelectorAll<HTMLElement>(
-				".lampiran-page"
-			);
+			console.log("Jumlah halaman lampiran:", lampiranPages.length);
 
-			if (form.mahasiswa.length > 6 && lampiranPages.length > 0) {
-				for (const halaman of Array.from(lampiranPages)) {
+			if (form.mahasiswa.length > 6) {
+				if (lampiranPages.length === 0) {
+					throw new Error("Elemen halaman lampiran tidak ditemukan.");
+				}
+
+				for (let i = 0; i < lampiranPages.length; i++) {
+					const halaman = lampiranPages[i];
+
+					console.log(`Memproses lampiran ${i + 1}`);
+
 					const canvasLampiran = await html2canvas(halaman, {
 						scale: 2,
 						useCORS: true,
@@ -344,7 +351,8 @@ export default function SuratPage() {
 						(canvasLampiran.height * lampiranWidth) /
 						canvasLampiran.width;
 
-					pdf.addPage();
+					// Tambahkan halaman baru untuk setiap lampiran
+					pdf.addPage("a4", "portrait");
 
 					pdf.addImage(
 						imgLampiran,
