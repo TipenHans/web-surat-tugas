@@ -20,7 +20,6 @@ type FormData = {
 
     namaLomba: string;
     penyelenggara: string;
-    tempatKegiatan: string;
     bentuk: string;
 
     tanggalMulai: string;
@@ -124,7 +123,6 @@ export default function SuratPage() {
         Mahasiswa: [],
         namaLomba: "",
         penyelenggara: "",
-        tempatKegiatan: "",
         bentuk: "",
 
         tanggalMulai: "",
@@ -812,17 +810,6 @@ Cello 000002 DKV`}
 
                             </div>
 
-                            <Input
-                                label="Tempat Kegiatan"
-                                value={form.tempatKegiatan}
-                                onChange={(value) =>
-                                    handleChange(
-                                        "tempatKegiatan",
-                                        value
-                                    )
-                                }
-                                placeholder="Contoh: Bali, Indonesia"
-                            />
 
                             <div>
                                 <label className="mb-1 block text-sm font-medium text-gray-700">
@@ -966,18 +953,6 @@ Cello 000002 DKV`}
                                                 </td>
                                             </tr>
 
-
-                                            <tr>
-                                                <td className="align-top">
-                                                    Tempat
-                                                </td>
-                                                <td className="align-top">
-                                                    :
-                                                </td>
-                                                <td>
-                                                    {form.tempatKegiatan || "-"}
-                                                </td>
-                                            </tr>
 
                                             <tr>
                                                 <td className="align-top">
