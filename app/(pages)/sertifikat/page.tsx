@@ -338,6 +338,20 @@ export default function SuratPage() {
         }
     }
 
+    const MAHASISWA_PER_HALAMAN = 20;
+
+    const halamanLampiran = Array.from(
+        {
+            length: Math.ceil(
+                form.mahasiswa.length / MAHASISWA_PER_HALAMAN
+            ),
+        },
+        (_, index) =>
+            form.mahasiswa.slice(
+                index * MAHASISWA_PER_HALAMAN,
+                (index + 1) * MAHASISWA_PER_HALAMAN
+            )
+    );
     return (
         <main className="min-h-screen bg-gray-100 px-6 py-10">
             <div className="mx-auto max-w-6xl">
@@ -638,7 +652,7 @@ Cello 123`}
 
                                 <div>
                                     <label className="mb-1 block text-sm font-medium text-gray-700">
-                                        Tanggal Mulai
+                                        Tanggal
                                     </label>
 
                                     <input
@@ -647,24 +661,6 @@ Cello 123`}
                                         onChange={(e) =>
                                             handleChange(
                                                 "tanggalMulai",
-                                                e.target.value
-                                            )
-                                        }
-                                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="mb-1 block text-sm font-medium text-gray-700">
-                                        Tanggal Selesai
-                                    </label>
-
-                                    <input
-                                        type="date"
-                                        value={form.tanggalSelesai}
-                                        onChange={(e) =>
-                                            handleChange(
-                                                "tanggalSelesai",
                                                 e.target.value
                                             )
                                         }
@@ -774,7 +770,8 @@ Cello 123`}
                                     {/* PEMBUKA */}
 
                                     <p className="mt-8 text-justify">
-                                        Dengan ini Universitas Multimedia Nusantara memberikan tugas kepada nama-nama dibawah ini untuk menjadi delegasi Universitas Multimedia Nusantara:
+                                        Dengan ini Universitas Multimedia Nusantara menugaskan mahasiswa dibawah ini untuk mengikuti{" "}
+                                        <strong>{form.namaSertifikat || "-"}</strong>
                                     </p>
 
                                     {/* DATA ORANG */}
@@ -816,7 +813,7 @@ Cello 123`}
 
                                             <tr>
                                                 <td className="w-32 align-top">
-                                                    Nama Sertifikat
+                                                    Nama Kegiatan
                                                 </td>
                                                 <td className="w-4 align-top">
                                                     :
@@ -840,7 +837,7 @@ Cello 123`}
 
                                             <tr>
                                                 <td className="align-top">
-                                                    Tanggal Kegiatan
+                                                    Tanggal
                                                 </td>
                                                 <td className="align-top">
                                                     :
@@ -849,22 +846,6 @@ Cello 123`}
                                                     {form.tanggalMulai
                                                         ? formatTanggal(form.tanggalMulai)
                                                         : "-"}
-
-                                                    {form.tanggalSelesai &&
-                                                        form.tanggalSelesai !== form.tanggalMulai &&
-                                                        ` s.d. ${formatTanggal(form.tanggalSelesai)}`}
-                                                </td>
-                                            </tr>
-
-                                            <tr>
-                                                <td className="align-top">
-                                                    Tempat
-                                                </td>
-                                                <td className="align-top">
-                                                    :
-                                                </td>
-                                                <td>
-                                                    {form.tempatKegiatan || "-"}
                                                 </td>
                                             </tr>
 
@@ -886,7 +867,7 @@ Cello 123`}
                                     {/* PENUTUP */}
 
                                     <p className="mt-6 text-justify">
-                                        Mengingat kegiatan tersebut di atas berguna bagi kegiatan pengembangan <i>soft skills</i> dan prestasi mahasiswa, maka mohon agar surat keterangan ini dapat dipergunakan sebagaimana mestinya.
+                                        Mengingat kegiatan tersebut di atas berguna bagi kegiatan pengembangan <i>soft skills</i> dan mengharumkan nama Universitas Multimedia Nusantara maka mohon agar surat keterangan ini dapat dipergunakan sebagaimana mestinya.
                                     </p>
 
                                     {/* TANDA TANGAN */}
@@ -928,63 +909,82 @@ Cello 123`}
                                         </div>
                                     )}
                                 </div>
+
                                 {form.mahasiswa.length > 6 && (
-                                    <div
-                                        id="surat-lampiran"
-                                        className="mt-10 bg-white px-[20mm] py-[20mm]"
-                                    >
-                                        <div className="text-center">
-                                            <h2 className="text-lg font-bold">
-                                                LAMPIRAN
-                                            </h2>
+                                    <>
+                                        {halamanLampiran.map((daftarMahasiswa, pageIndex) => (
+                                            <div
+                                                key={pageIndex}
+                                                className="lampiran-page mx-auto mt-10 box-border h-[1123px] w-[794px] shrink-0 bg-white px-[76px] py-[65px] text-[14px] leading-relaxed text-black shadow-lg"
+                                                style={{
+                                                    fontFamily: '"Times New Roman", Times, serif',
+                                                }}
+                                            >
+                                                <div className="text-center">
+                                                    <h2 className="text-lg font-bold">
+                                                        LAMPIRAN
+                                                    </h2>
 
-                                            <h3 className="mt-2 text-base font-bold">
-                                                DAFTAR PESERTA SERTIFIKAT {form.namaSertifikat || "-"}
-                                            </h3>
-                                        </div>
+                                                    <h3 className="mt-2 text-base font-bold">
+                                                        DAFTAR PESERTA SERTIFIKAT {form.namaSertifikat || "-"}
+                                                    </h3>
 
-                                        <table className="mt-8 w-full border-collapse border-[0.2px] border-black text-sm">
-                                            <thead>
-                                                <tr>
-                                                    <th className="w-12 border-[0.2px] border-black px-2 py-2">
-                                                        No.
-                                                    </th>
-                                                    <th className="border-[0.2px] border-black px-3 py-2 text-left">
-                                                        Nama Mahasiswa
-                                                    </th>
-                                                    <th className="border-[0.2px] border-black px-3 py-2 text-left">
-                                                        NIM
-                                                    </th>
-                                                    <th className="border-[0.2px] border-black px-3 py-2 text-left">
-                                                        Keterangan
-                                                    </th>
-                                                </tr>
-                                            </thead>
+                                                    {pageIndex > 0 && (
+                                                        <p className="mt-1 text-xs">
+                                                            (Lanjutan)
+                                                        </p>
+                                                    )}
+                                                </div>
 
-                                            <tbody>
-                                                {form.mahasiswa.map((mahasiswa, index) => (
-                                                    <tr key={index}>
-                                                        <td className="border-[0.2px] border-black px-2 py-2 text-center">
-                                                            {index + 1}
-                                                        </td>
+                                                <table className="mt-8 w-full table-fixed border-collapse border border-black text-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th className="w-12 border border-black px-2 py-2">
+                                                                No.
+                                                            </th>
+                                                            <th className="border border-black px-3 py-2 text-left">
+                                                                Nama Mahasiswa
+                                                            </th>
+                                                            <th className="w-28 border border-black px-3 py-2 text-left">
+                                                                NIM
+                                                            </th>
+                                                            <th className="w-28 border border-black px-3 py-2 text-left">
+                                                                Keterangan
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
 
-                                                        <td className="border-[0.2px] border-black px-3 py-2">
-                                                            {mahasiswa.nama || "-"}
-                                                        </td>
+                                                    <tbody>
+                                                        {daftarMahasiswa.map((mahasiswa, index) => (
+                                                            <tr key={index}>
+                                                                <td className="border border-black px-2 py-2 text-center">
+                                                                    {pageIndex * MAHASISWA_PER_HALAMAN + index + 1}
+                                                                </td>
 
-                                                        <td className="border-[0.2px] border-black px-3 py-2">
-                                                            {mahasiswa.nim || "-"}
-                                                        </td>
-                                                        <td className="border-[0.2px] border-black px-3 py-2">
-                                                            Peserta
-                                                        </td>
+                                                                <td className="border border-black px-3 py-2 break-words">
+                                                                    {mahasiswa.nama || "-"}
+                                                                </td>
 
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                                                <td className="border border-black px-3 py-2">
+                                                                    {mahasiswa.nim || "-"}
+                                                                </td>
+
+                                                                <td className="border border-black px-3 py-2">
+                                                                    Peserta
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+
+                                                <div className="mt-4 text-right text-xs text-gray-600">
+                                                    Halaman Lampiran {pageIndex + 1} dari {halamanLampiran.length}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </>
                                 )}
+
 
                             </div>
                         )}
