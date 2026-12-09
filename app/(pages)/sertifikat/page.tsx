@@ -891,22 +891,20 @@ Cello 123`}
 
                                     {/* TANDA TANGAN */}
 
-                                    <div className="mt-10 w-64 text-left">
+                                    <div className="mt-10 w-64 shrink-0 overflow-visible text-left">
 
-                                        <p>
+                                        <p className="inline-block py-1 leading-relaxed overflow-visible">
                                             Tangerang,{" "}
-                                            {formatTanggal(
-                                                form.tanggalSurat
-                                            )}
+                                            {formatTanggal(form.tanggalSurat)}
                                         </p>
 
 
-                                        {/* AREA TANDA TANGAN */}
+                                        {/* <div className="h-3"></div> */}
 
-                                        <div className="flex h-20 items-center">
+                                        <div className="flex h-24 items-center overflow-visible">
                                             {gunakanTtd && (
                                                 <img
-                                                    src="/ttd_bu_ika.jpeg"
+                                                    src="/ttd.png"
                                                     alt="Tanda Tangan Bu Ika"
                                                     className="h-20 w-40 object-contain object-left"
                                                 />
