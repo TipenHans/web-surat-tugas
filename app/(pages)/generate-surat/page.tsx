@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
@@ -60,6 +60,29 @@ function formatTanggal(tanggal: string) {
 }
 
 export default function SuratPage() {
+	const previewContainerRef = useRef<HTMLElement>(null);
+	const [previewScale, setPreviewScale] = useState(1);
+
+	useEffect(() => {
+		const container = previewContainerRef.current;
+
+		if (!container) return;
+
+		const updateScale = () => {
+			const availableWidth = container.clientWidth - 48;
+
+			setPreviewScale(
+				Math.min(1, availableWidth / 794)
+			);
+		};
+
+		const observer = new ResizeObserver(updateScale);
+
+		observer.observe(container);
+		updateScale();
+
+		return () => observer.disconnect();
+	}, []);
 
 	const [showPreview, setShowPreview] = useState(false);
 	const [gunakanTtd, setGunakanTtd] = useState(false);
@@ -217,90 +240,116 @@ export default function SuratPage() {
 		}, 100);
 	}
 
-	async function generatePDF() {
-		const element = document.getElementById("surat-document");
 
-		if (!element) {
+	async function generatePDF() {
+		const pages = document.querySelectorAll<HTMLElement>(
+			"#preview-surat .pdf-page"
+		);
+
+		if (pages.length === 0) {
 			alert("Silakan preview surat terlebih dahulu.");
 			return;
 		}
 
 		try {
-			const canvas = await html2canvas(element, {
-				scale: 2,
-				useCORS: true,
-				allowTaint: false,
-				backgroundColor: "#ffffff",
-				logging: false,
-			});
-
-			const imgData = canvas.toDataURL("image/png");
-
 			const pdf = new jsPDF({
 				orientation: "portrait",
 				unit: "mm",
 				format: "a4",
 			});
 
-			const pageWidth = 210;
-			const pageHeight = 297;
+			for (let i = 0; i < pages.length; i++) {
 
-			const margin = 0;
+				const canvas = await html2canvas(pages[i], {
+					scale: 2,
+					useCORS: true,
+					allowTaint: false,
+					backgroundColor: "#ffffff",
+					logging: false,
+					windowWidth: 794,
 
-			const imgWidth = pageWidth - margin * 2;
-			const imgHeight =
-				(canvas.height * imgWidth) / canvas.width;
+					onclone: (clonedDocument) => {
+						const clonedPage = clonedDocument.querySelectorAll(".pdf-page");
 
-			let heightLeft = imgHeight;
-			let position = margin;
+						clonedPage.forEach((page) => {
+							const elements = [
+								page,
+								...Array.from(page.querySelectorAll("*")),
+							] as HTMLElement[];
 
-			pdf.addImage(
-				imgData,
-				"PNG",
-				margin,
-				position,
-				imgWidth,
-				imgHeight
-			);
+							elements.forEach((el) => {
+								const styles = clonedDocument.defaultView?.getComputedStyle(el);
 
-			heightLeft -= pageHeight;
+								if (!styles) return;
 
-			while (heightLeft > 0) {
-				position = heightLeft - imgHeight;
+								const colorProperties = [
+									"color",
+									"backgroundColor",
+									"borderTopColor",
+									"borderRightColor",
+									"borderBottomColor",
+									"borderLeftColor",
+									"outlineColor",
+									"textDecorationColor",
+								] as const;
 
-				pdf.addPage();
+								colorProperties.forEach((property) => {
+									const value = styles[property];
 
+									if (/lab\(|oklab\(|lch\(|oklch\(/i.test(value)) {
+										el.style[property] =
+											property === "backgroundColor"
+												? "#ffffff"
+												: "#000000";
+									}
+								});
+
+								if (
+									/lab\(|oklab\(|lch\(|oklch\(/i.test(styles.boxShadow)
+								) {
+									el.style.boxShadow = "none";
+								}
+							});
+						});
+					},
+				});
+
+
+				const imgData = canvas.toDataURL("image/png");
+
+				if (i > 0) {
+					pdf.addPage();
+				}
+
+				// Setiap elemen pdf-page menjadi satu halaman A4
 				pdf.addImage(
 					imgData,
 					"PNG",
-					margin,
-					position,
-					imgWidth,
-					imgHeight
+					0,
+					0,
+					210,
+					297
 				);
-
-				heightLeft -= pageHeight;
 			}
 
-			const nomorSurat = form.nomorSurat
-				? `${form.nomorSurat}`
-				: "Tanpa-Nomor";
+			const nomorSurat = form.nomorSurat || "Tanpa-Nomor";
 
 			const namaKegiatan = form.namaKegiatan
 				? form.namaKegiatan
 					.replace(/[\/\\:*?"<>|]/g, "-")
 					.trim()
 				: "Lomba";
+
 			const namaDosen = form.nama
 				? form.nama
 					.replace(/[\/\\:*?"<>|]/g, "-")
 					.trim()
 				: "Dosen";
 
-
 			const namaFile = `Surat-Tugas-${nomorSurat} (${namaKegiatan} - ${namaDosen}).pdf`;
 
 			pdf.save(namaFile);
+
 		} catch (error) {
 			console.error("Gagal membuat PDF:", error);
 
@@ -309,6 +358,23 @@ export default function SuratPage() {
 			);
 		}
 	}
+
+
+	const MAHASISWA_PER_HALAMAN = 20;
+
+	const halamanLampiran = Array.from(
+		{
+			length: Math.ceil(
+				form.mahasiswa.length / MAHASISWA_PER_HALAMAN
+			),
+		},
+		(_, index) =>
+			form.mahasiswa.slice(
+				index * MAHASISWA_PER_HALAMAN,
+				(index + 1) * MAHASISWA_PER_HALAMAN
+			)
+	);
+
 
 	return (
 		<main className="min-h-screen bg-gray-100 px-6 py-10">
@@ -726,6 +792,7 @@ Cello 000002 DKV`}
 
 					<section
 						id="preview-surat"
+						ref={previewContainerRef}
 						className="rounded-xl border border-gray-200 bg-gray-200 p-6"
 					>
 
@@ -743,230 +810,333 @@ Cello 000002 DKV`}
 								</div>
 							</div>
 						) : (
-
 							<div
-								id="surat-document"
-								className="mx-auto flex min-h-[1100px] w-[794px] flex-col bg-white px-20 pt-8 pb-5 text-[14px] leading-relaxed text-black shadow-lg"
+								className="mx-auto"
 								style={{
-									fontFamily: '"Times New Roman", Times, serif',
+									width: `${794 * previewScale}px`,
+									height: `${1123 * previewScale}px`,
 								}}
 							>
+								<div
+									id="surat-document"
+									className="pdf-page box-border flex h-[1123px] w-[794px] flex-col bg-white px-20 pt-8 pb-5 text-[14px] leading-relaxed text-black shadow-lg"
+									style={{
+										fontFamily: '"Times New Roman", Times, serif',
+										transform: `scale(${previewScale})`,
+										transformOrigin: "top left",
+									}}
+								>
+									{/* JUDUL */}
 
-								{/* JUDUL */}
-
-								{form.modeCetak === "digital" && (
-									<div className="flex justify-end mr-[-80]">
-										<img
-											src="/umn.png"
-											alt="Logo"
-											className="h-40 w-auto object-contain"
-										/>
-									</div>
-								)}
-								<div className="text-center">
-									<h1 className={`text-[20px] font-bold underline ${form.modeCetak === "digital" ? "mt-[-64px]" : "mt-24"}`}>
-										SURAT TUGAS
-									</h1>
-
-									<p className="mt-1">
-										No. {form.nomorSurat}
-									</p>
-								</div>
-
-								{/* PEMBUKA */}
-
-								<p className="mt-8 text-justify">
-									Dalam rangka meningkatkan pembimbingan prestasi dan pengembangan <i>soft skill</i> mahasiswa, maka Wakil Rektor bidang <i>Student Engagement</i>, <i>Employability</i>, dan <i>Entrepreneurship</i> Universitas Multimedia Nusantara menugaskan nama dibawah ini:
-								</p>
-
-								{/* DATA ORANG */}
-
-								<table className="mt-5 w-full">
-									<tbody>
-
-										<tr>
-											<td className="w-32 align-top">
-												Nama
-											</td>
-											<td className="w-4 align-top">
-												:
-											</td>
-											<td>
-												{form.nama || "-"}
-											</td>
-										</tr>
-
-										<tr>
-											<td className="align-top">
-												Jabatan
-											</td>
-											<td className="align-top">
-												:
-											</td>
-											<td>
-												{form.jabatan || "-"}
-											</td>
-										</tr>
-
-										<tr>
-											<td className="align-top">
-												NUPTK
-											</td>
-											<td className="align-top">
-												:
-											</td>
-											<td>
-												{form.nuptk || "-"}
-											</td>
-										</tr>
-										<tr>
-											<td className="w-32 align-top">
-												Penugasan
-											</td>
-											<td className="w-4 align-top">
-												:
-											</td>
-											<td>
-												{form.penugasan || "-"}
-											</td>
-										</tr>
-
-										<tr>
-											<td className="align-top">
-												Nama Kegiatan
-											</td>
-											<td className="align-top">
-												:
-											</td>
-											<td>
-												{form.namaKegiatan || "-"}
-											</td>
-										</tr>
-
-										<tr>
-											<td className="align-top">
-												Tempat Kegiatan
-											</td>
-											<td className="align-top">
-												:
-											</td>
-											<td>
-												{form.tempatKegiatan || "-"}
-											</td>
-										</tr>
-
-										<tr>
-											<td className="align-top">
-												Tanggal Kegiatan
-											</td>
-											<td className="align-top">
-												:
-											</td>
-											<td>
-												{form.tanggalMulai
-													? formatTanggal(form.tanggalMulai)
-													: "-"}
-
-												{form.tanggalSelesai &&
-													form.tanggalSelesai !== form.tanggalMulai &&
-													` s.d. ${formatTanggal(form.tanggalSelesai)}`}
-											</td>
-										</tr>
-
-										<tr>
-											<td className="align-top">
-												Tingkat
-											</td>
-											<td className="align-top">
-												:
-											</td>
-											<td>
-												{form.tingkat}
-											</td>
-										</tr>
-
-										<tr>
-											<td className="W-32 align-top whitespace-nowrap">
-												Nama Mahasiswa
-											</td>
-
-											<td className="W-4 align-top">
-												:
-											</td>
-
-											<td>
-												{form.mahasiswa.map((mhs, index) => (
-													<div
-														key={index}
-														className="flex"
-													>
-														<span className="w-[28px] shrink-0">
-															{index + 1}.
-														</span>
-
-														<span className="min-w-0 flex-1">
-															{mhs.nama || "-"}
-														</span>
-
-														<span className="w-[210px] shrink-0 whitespace-nowrap">
-															({mhs.prodi || "-"}/{mhs.nim || "-"})
-														</span>
-													</div>
-												))}
-											</td>
-										</tr>
-									</tbody>
-								</table>
-
-								{/* PENUTUP */}
-
-								<p className="mt-6 text-justify">
-									Demikian surat tugas ini disusun agar
-									dapat dipergunakan sebagaimana mestinya.
-								</p>
-
-								{/* TANDA TANGAN */}
-
-								<div className="mt-10 w-64 text-left">
-
-									<p>
-										Tangerang,{" "}
-										{formatTanggal(
-											form.tanggalSurat
-										)}
-									</p>
-
-
-									{/* AREA TANDA TANGAN */}
-
-									<div className="flex h-20 items-center">
-										{gunakanTtd && (
+									{form.modeCetak === "digital" && (
+										<div className="flex justify-end mr-[-80]">
 											<img
-												src="/ttd_bu_ika.jpeg"
-												alt="Tanda Tangan Bu Ika"
-												className="h-20 w-40 object-contain object-left"
+												src="/umn.png"
+												alt="Logo"
+												className="h-40 w-auto object-contain"
 											/>
-										)}
+										</div>
+									)}
+									<div className="text-center">
+										<h1 className={`text-[20px] font-bold underline ${form.modeCetak === "digital" ? "mt-[-64px]" : "mt-24"}`}>
+											SURAT TUGAS
+										</h1>
+
+										<p className="mt-1">
+											No. {form.nomorSurat}
+										</p>
 									</div>
 
-									<p className="font-semibold underline">
-										Ika Yanuarti, S.E., M.S.F., Ph.D.
+									{/* PEMBUKA */}
+
+									<p className="mt-8 text-justify">
+										Dalam rangka meningkatkan pembimbingan prestasi dan pengembangan <i>soft skill</i> mahasiswa, maka Wakil Rektor bidang <i>Student Engagement</i>, <i>Employability</i>, dan <i>Entrepreneurship</i> Universitas Multimedia Nusantara menugaskan nama dibawah ini:
 									</p>
-									<p>
-										Wakil Rektor Bidang <i>Student Engagement</i>,
+
+									{/* DATA ORANG */}
+
+									<table className="mt-5 w-full">
+										<tbody>
+
+											<tr>
+												<td className="w-32 align-top">
+													Nama
+												</td>
+												<td className="w-4 align-top">
+													:
+												</td>
+												<td>
+													{form.nama || "-"}
+												</td>
+											</tr>
+
+											<tr>
+												<td className="align-top">
+													Jabatan
+												</td>
+												<td className="align-top">
+													:
+												</td>
+												<td>
+													{form.jabatan || "-"}
+												</td>
+											</tr>
+
+											<tr>
+												<td className="align-top">
+													NUPTK
+												</td>
+												<td className="align-top">
+													:
+												</td>
+												<td>
+													{form.nuptk || "-"}
+												</td>
+											</tr>
+											<tr>
+												<td className="w-32 align-top">
+													Penugasan
+												</td>
+												<td className="w-4 align-top">
+													:
+												</td>
+												<td>
+													{form.penugasan || "-"}
+												</td>
+											</tr>
+
+											<tr>
+												<td className="align-top">
+													Nama Kegiatan
+												</td>
+												<td className="align-top">
+													:
+												</td>
+												<td>
+													{form.namaKegiatan || "-"}
+												</td>
+											</tr>
+
+											<tr>
+												<td className="align-top">
+													Tempat Kegiatan
+												</td>
+												<td className="align-top">
+													:
+												</td>
+												<td>
+													{form.tempatKegiatan || "-"}
+												</td>
+											</tr>
+
+											<tr>
+												<td className="align-top">
+													Tanggal Kegiatan
+												</td>
+												<td className="align-top">
+													:
+												</td>
+												<td>
+													{form.tanggalMulai
+														? formatTanggal(form.tanggalMulai)
+														: "-"}
+
+													{form.tanggalSelesai &&
+														form.tanggalSelesai !== form.tanggalMulai &&
+														` s.d. ${formatTanggal(form.tanggalSelesai)}`}
+												</td>
+											</tr>
+
+											<tr>
+												<td className="align-top">
+													Tingkat
+												</td>
+												<td className="align-top">
+													:
+												</td>
+												<td>
+													{form.tingkat}
+												</td>
+											</tr>
+
+											<tr>
+												<td className="W-32 align-top whitespace-nowrap">
+													Nama Mahasiswa
+												</td>
+
+												<td className="W-4 align-top">
+													:
+												</td>
+
+												<td>
+													{form.mahasiswa.length > 6 ? (
+														<span className="italic">Terlampir</span>
+													) : (
+														form.mahasiswa.map((mhs, index) => (
+															<div key={index} className="flex">
+																<span className="w-[28px] shrink-0">
+																	{index + 1}.
+																</span>
+
+																<span className="min-w-0 flex-1">
+																	{mhs.nama || "-"}
+																</span>
+
+																<span className="w-[210px] shrink-0 whitespace-nowrap">
+																	({mhs.prodi || "-"}/{mhs.nim || "-"})
+																</span>
+															</div>
+														))
+													)}
+												</td>
+											</tr>
+										</tbody>
+									</table>
+
+									{/* PENUTUP */}
+
+									<p className="mt-6 text-justify">
+										Demikian surat tugas ini disusun agar
+										dapat dipergunakan sebagaimana mestinya.
 									</p>
-									<p>
-										<i>Employability</i>, & <i>Entrepreneurship</i>
-									</p>
+
+									{/* TANDA TANGAN */}
+
+									<div className="mt-10 w-64 text-left">
+
+										<p>
+											Tangerang,{" "}
+											{formatTanggal(
+												form.tanggalSurat
+											)}
+										</p>
+
+
+										{/* AREA TANDA TANGAN */}
+
+										<div className="flex h-20 items-center">
+											{gunakanTtd && (
+												<img
+													src="/ttd_bu_ika.jpeg"
+													alt="Tanda Tangan Bu Ika"
+													className="h-20 w-40 object-contain object-left"
+												/>
+											)}
+										</div>
+
+										<p className="font-semibold underline">
+											Ika Yanuarti, S.E., M.S.F., Ph.D.
+										</p>
+										<p>
+											Wakil Rektor Bidang <i>Student Engagement</i>,
+										</p>
+										<p>
+											<i>Employability</i>, & <i>Entrepreneurship</i>
+										</p>
+
+									</div>
+									{form.modeCetak === "digital" && (
+										<div className="mt-auto shrink-0 text-center text-[10px] leading-tight text-[#1f497d] font-medium">
+											Kampus UMN, Scientia Garden | Jl. Boulevard Gading Serpong – Tangerang | P. +62 21 5422 0808 | F. +62 21 5422 0800 | www.umn.ac.id
+										</div>
+									)}
 
 								</div>
-								{form.modeCetak === "digital" && (
-									<div className="mt-auto shrink-0 text-center text-[10px] leading-tight text-[#1f497d] font-medium">
-										Kampus UMN, Scientia Garden | Jl. Boulevard Gading Serpong – Tangerang | P. +62 21 5422 0808 | F. +62 21 5422 0800 | www.umn.ac.id
-									</div>
+
+								{form.mahasiswa.length > 6 && (
+									<>
+										{halamanLampiran.map((daftarMahasiswa, pageIndex) => (
+											<div
+												key={pageIndex}
+												className="mx-auto"
+												style={{
+													width: `${794 * previewScale}px`,
+													height: `${1123 * previewScale}px`,
+												}}
+											>
+												<div
+													className="pdf-page box-border h-[1123px] w-[794px] bg-white px-[76px] py-[65px] text-[14px] leading-relaxed text-black shadow-lg"
+													style={{
+														fontFamily: '"Times New Roman", Times, serif',
+														transform: `scale(${previewScale})`,
+														transformOrigin: "top left",
+													}}
+												>
+													<div className="text-center">
+														<h2 className="text-lg font-bold">
+															LAMPIRAN
+														</h2>
+
+														<h3 className="mt-2 text-base font-bold">
+															DAFTAR PESERTA {form.namaKegiatan || "-"}
+														</h3>
+
+														{pageIndex > 0 && (
+															<p className="mt-1 text-xs">
+																(Lanjutan)
+															</p>
+														)}
+													</div>
+
+													<table className="mt-8 w-full table-fixed border-collapse border border-black text-sm">
+														<thead>
+															<tr>
+																<th className="w-12 border border-black px-2 py-2">
+																	No.
+																</th>
+
+																<th className="border border-black px-3 py-2 text-left">
+																	Nama Mahasiswa
+																</th>
+
+																<th className="w-20 border border-black px-2 py-2 text-left">
+																	NIM
+																</th>
+
+																<th className="w-32 border border-black px-3 py-2 text-left">
+																	Program Studi
+																</th>
+															</tr>
+														</thead>
+
+														<tbody>
+															{daftarMahasiswa.map((mahasiswa, index) => (
+																<tr
+																	key={pageIndex * MAHASISWA_PER_HALAMAN + index}
+																	className="break-inside-avoid"
+																>
+																	<td className="border border-black px-2 py-2 text-center">
+																		{pageIndex * MAHASISWA_PER_HALAMAN + index + 1}
+																	</td>
+
+																	<td className="border border-black px-3 py-2 whitespace-normal break-words">
+																		{mahasiswa.nama || "-"}
+																	</td>
+
+																	<td className="border border-black px-2 py-2 whitespace-nowrap">
+																		{mahasiswa.nim || "-"}
+																	</td>
+
+																	<td className="border border-black px-3 py-2 whitespace-normal break-words">
+																		{mahasiswa.prodi || "-"}
+																	</td>
+																</tr>
+															))}
+														</tbody>
+													</table>
+
+													<div className="mt-4 text-right text-xs text-gray-600">
+														Halaman Lampiran {pageIndex + 1} dari {halamanLampiran.length}
+													</div>
+												</div>
+											</div>
+										))}
+									</>
 								)}
 							</div>
 						)}
+
+
 						<div className="mt-12 flex gap-3 border-t pt-5">
 
 							<button

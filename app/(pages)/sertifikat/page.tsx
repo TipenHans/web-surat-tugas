@@ -502,9 +502,6 @@ export default function SuratPage() {
                                         Input Banyak Mahasiswa
                                     </h3>
 
-                                    <p className="mt-1 text-xs text-gray-500">
-                                        Masukkan nama mahasiswa beserta NIM dalam satu baris.
-                                    </p>
                                 </div>
 
                                 <textarea
@@ -519,10 +516,7 @@ Cello 123`}
                                     className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-black"
                                 />
 
-                                <p className="mt-2 text-xs text-gray-500">
-                                    Tips: Satu mahasiswa per baris. NIM harus berada di bagian akhir nama.
-                                    Bisa langsung copy-paste dari Excel.
-                                </p>
+
 
                                 <button
                                     type="button"
