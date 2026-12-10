@@ -54,6 +54,20 @@ function formatTanggal(tanggal: string) {
         year: "numeric",
     });
 }
+
+function formatBulan(tanggal: string) {
+    if (!tanggal) return "-";
+
+    const [tahun, bulan] = tanggal.split("-");
+
+    const date = new Date(Number(tahun), Number(bulan) - 1, 1);
+
+    return date.toLocaleDateString("id-ID", {
+        month: "long",
+        year: "numeric",
+    });
+}
+
 function fixPDFColors(
     clonedDocument: Document,
     selector: string
@@ -108,6 +122,8 @@ function fixPDFColors(
 export default function SuratPage() {
     const [showPreview, setShowPreview] = useState(false);
     const [gunakanTtd, setGunakanTtd] = useState(false);
+
+    const [gunakanBulanSaja, setGunakanBulanSaja] = useState(false);
 
     const [bulkMahasiswa, setBulkMahasiswa] = useState("");
     const [bulkMessage, setBulkMessage] = useState("");
@@ -698,26 +714,73 @@ Cello 123`}
                                 placeholder="Contoh: Universitas Multimedia Nusantara"
                             />
 
-                            <div className="grid grid-cols-2 gap-3">
-
-                                <div>
-                                    <label className="mb-1 block text-sm font-medium text-gray-700">
-                                        Tanggal
-                                    </label>
-
+                            <div className="space-y-3">
+                                {/* CHECKBOX BULAN SAJA */}
+                                <label className="flex cursor-pointer items-center gap-2">
                                     <input
-                                        type="date"
-                                        value={form.tanggalMulai}
-                                        onChange={(e) =>
-                                            handleChange(
-                                                "tanggalMulai",
-                                                e.target.value
-                                            )
-                                        }
-                                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                                        type="checkbox"
+                                        checked={gunakanBulanSaja}
+                                        onChange={(e) => setGunakanBulanSaja(e.target.checked)}
+                                        className="h-4 w-4 accent-black"
                                     />
-                                </div>
+                                    <span className="text-sm text-gray-700">
+                                        Gunakan bulan saja (tanpa tanggal)
+                                    </span>
+                                </label>
 
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                                            {gunakanBulanSaja ? "Bulan Mulai" : "Tanggal Mulai"}
+                                        </label>
+
+                                        <input
+                                            type={gunakanBulanSaja ? "month" : "date"}
+                                            value={
+                                                gunakanBulanSaja
+                                                    ? form.tanggalMulai.slice(0, 7)
+                                                    : form.tanggalMulai.length === 7
+                                                        ? `${form.tanggalMulai}-01`
+                                                        : form.tanggalMulai
+                                            }
+                                            onChange={(e) =>
+                                                handleChange(
+                                                    "tanggalMulai",
+                                                    gunakanBulanSaja
+                                                        ? `${e.target.value}-01`
+                                                        : e.target.value
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                                            {gunakanBulanSaja ? "Bulan Selesai" : "Tanggal Selesai"}
+                                        </label>
+
+                                        <input
+                                            type={gunakanBulanSaja ? "month" : "date"}
+                                            value={
+                                                gunakanBulanSaja
+                                                    ? form.tanggalSelesai.slice(0, 7)
+                                                    : form.tanggalSelesai.length === 7
+                                                        ? `${form.tanggalSelesai}-01`
+                                                        : form.tanggalSelesai
+                                            }
+                                            onChange={(e) =>
+                                                handleChange(
+                                                    "tanggalSelesai",
+                                                    gunakanBulanSaja
+                                                        ? `${e.target.value}-01`
+                                                        : e.target.value
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                                        />
+                                    </div>
+                                </div>
                             </div>
 
 
@@ -877,15 +940,24 @@ Cello 123`}
 
                                             <tr>
                                                 <td className="align-top">
-                                                    Tanggal
+                                                    Tanggal Kegiatan
                                                 </td>
                                                 <td className="align-top">
                                                     :
                                                 </td>
                                                 <td>
                                                     {form.tanggalMulai
-                                                        ? formatTanggal(form.tanggalMulai)
+                                                        ? gunakanBulanSaja
+                                                            ? formatBulan(form.tanggalMulai)
+                                                            : formatTanggal(form.tanggalMulai)
                                                         : "-"}
+
+                                                    {form.tanggalSelesai &&
+                                                        form.tanggalSelesai !== form.tanggalMulai &&
+                                                        ` s.d. ${gunakanBulanSaja
+                                                            ? formatBulan(form.tanggalSelesai)
+                                                            : formatTanggal(form.tanggalSelesai)
+                                                        }`}
                                                 </td>
                                             </tr>
 
