@@ -26,6 +26,7 @@ type FormData = {
     tanggalSelesai: string;
 
     tingkat: string;
+    capaian: string;
 
     mahasiswa: Mahasiswa[];
 };
@@ -129,6 +130,7 @@ export default function SuratPage() {
         tanggalSelesai: "",
 
         tingkat: "Internasional",
+        capaian: "",
 
         mahasiswa: [],
     });
@@ -833,6 +835,17 @@ Cello 000002 DKV`}
                                 </select>
                             </div>
 
+                            <div>
+                                <Input
+                                    label="Capaian"
+                                    value={form.capaian}
+                                    onChange={(value) =>
+                                        handleChange("capaian", value)
+                                    }
+                                    placeholder="Capaian"
+                                />
+                            </div>
+
                         </div>
 
                         <button
@@ -953,7 +966,6 @@ Cello 000002 DKV`}
                                                 </td>
                                             </tr>
 
-
                                             <tr>
                                                 <td className="align-top">
                                                     Tingkat
@@ -963,6 +975,18 @@ Cello 000002 DKV`}
                                                 </td>
                                                 <td>
                                                     {form.tingkat}
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td className="align-top">
+                                                    Capaian
+                                                </td>
+                                                <td className="align-top">
+                                                    :
+                                                </td>
+                                                <td>
+                                                    {form.capaian}
                                                 </td>
                                             </tr>
                                             {form.mahasiswa.length > 0 && (
